@@ -128,6 +128,9 @@ protected:
     xor eax, eax
     mov ecx, (0x60000-0x30000)/4
     rep stosd
+    mov edi, 0x6e000
+    mov ecx, 0x2000/4
+    rep stosd
     ; IDT: parada explicita en excepciones; IRQ0 actualiza el reloj.
     mov edi, IDT
     mov ecx, 256
@@ -507,7 +510,7 @@ number:
 ; PS/2 set 1: ASCII US, Shift, Caps Lock, extendidas arriba/abajo.
 getkey:
 .wait:
-    call [0x2001c]              ; poll EHCI HID interrupt endpoint, if active
+    call [0x2001c]              ; poll USB HID interrupt endpoints and UHCI hotplug
     cmp byte [mouse_gui], 1
     jne .keyboard
     cmp byte [mouse_click], 0
@@ -1274,7 +1277,7 @@ DESC umount, 'umount', 'umount /mnt/NOMBRE - desmontar'
 DESC volumes, 'volumes', 'volumes - discos y particiones MBR/GPT'
 DESC usbscan, 'usbscan', 'usbscan - detectar USB EHCI/UHCI/xHCI'
 DESC usbinfo, 'usbinfo', 'usbinfo - informacion de discos USB'
-DESC usbkbd, 'usbkbd', 'usbkbd - estado del teclado USB HID EHCI'
+DESC usbkbd, 'usbkbd', 'usbkbd - estado de teclado y raton USB HID'
 DESC font, 'font', 'font RUTA.ttf | font default - fuente terminal'
 DESC cp, 'cp', 'cp ORIGEN DESTINO - copiar archivo; FAT32 solo lectura'
 DESC mv, 'mv', 'mv ORIGEN DESTINO - mover/renombrar archivo HSFS'

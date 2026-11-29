@@ -8,7 +8,9 @@ SECTIONS {
  .rodata : { *(.rodata*) } :code
  . = ALIGN(32);
  .data : { *(.data*) } :data
- .runtime_state : { BYTE(0); . = ALIGN(4); *(.bss*) *(COMMON) } :data
- ASSERT(. < 0x30000, "C runtime + BSS invade kernel scratch")
+
+ ASSERT(. < 0x30000, "C runtime invades kernel scratch")
+ .runtime_state 0x6e000 (NOLOAD) : { *(.bss*) *(COMMON) } :data
+ ASSERT(. <= 0x70000, "C runtime state exceeds reserved 8 KiB")
  /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
 }

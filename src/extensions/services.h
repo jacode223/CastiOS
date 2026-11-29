@@ -456,4 +456,5 @@ static void services_init(struct ext_api *api, int ready) {
   default_font = (u8 *)X.alloc();
   if (default_font)
     memcopy(default_font, X.font, 4096);
+  usb_scan();
 }

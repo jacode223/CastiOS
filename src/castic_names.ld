@@ -8,6 +8,6 @@ SECTIONS {
  .state : { BYTE(0); *(.data*) *(.bss*) *(COMMON) }
  ASSERT(. <= 0x6c000, "Normalizer overlaps desktop")
  .desktop 0x6c000 : { *(.desktop) }
- ASSERT(. <= 0x70000, "Castic name module too large")
+ ASSERT(. <= 0x6e000, "Castic name module too large")
  /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) }
 }

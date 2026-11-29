@@ -1328,11 +1328,13 @@ desk_cas equ 0x6c000
 lib_deskcas: incbin "lib/desk.cas"
 
 
-; Mouse ABI 25: EBX=0 x, 1 y, 2 buttons, 3 PS/2 availability.
+; Mouse ABI 25: EBX=0 x, 1 y, 2 buttons, 3 PS/2 or USB availability, 4 packed coordinates.
 sys_mouse_state:
     cmp ebx, 4
     ja syscall_service.gfx_invalid
-    movzx eax, byte [mouse_ready]
+    mov al, [mouse_ready]
+    or al, [usb_mouse_ready]
+    movzx eax, al
     cmp ebx, 3
     je .done
     test eax, eax

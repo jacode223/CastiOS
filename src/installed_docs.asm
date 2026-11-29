@@ -114,7 +114,7 @@ fs_doc_table:
     dd fs_doc_name_17, 8, fs_doc_data_17, 720
     dd fs_doc_name_18, 11, fs_doc_data_18, 2018
     dd fs_doc_name_19, 10, fs_doc_data_19, 846
-    dd fs_doc_name_20, 10, fs_doc_data_20, 576
+    dd fs_doc_name_20, 10, fs_doc_data_20, 871
 fs_doc_name_5 db 'ARCHIVOS.TXT'
 fs_doc_data_5:
     incbin "docs/on_disk/ARCHIVOS.TXT"

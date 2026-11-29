@@ -25,7 +25,7 @@ struct ext_api {
   u8 *process_active;
   u8 *mouse_click, *mouse_event;
   const u8 *process_table;
-  u8 *mouse_buttons;
+  u8 *mouse_buttons, *usb_mouse_ready;
 };
 static struct ext_api X;
 static void xs(const char *s) {
