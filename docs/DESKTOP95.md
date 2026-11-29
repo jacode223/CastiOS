@@ -2,7 +2,7 @@
 
 Un escritorio pequeño inspirado en Windows 95, escrito en Castic.
 Incluye fondo verde azulado, barra de tareas, Inicio, icono Mi PC,
-ventana de información con botón X y un cursor rectangular blanco.
+ventana de información con botón X y un cursor en forma de L con contraste negro y blanco.
 Mi PC abre información: todavía no es un explorador de archivos.
 
 ## Ejecutarlo
@@ -85,3 +85,10 @@ La syscall 26 espera teclado/ratón en primer plano. Las apps siguen en CPL3.
 Se probaron compilación real y ejecución en QEMU, nombres y bucles,
 Inicio, cerrar ventana, clic para reabrir, salida y compatibilidad con widgets.
 El instalador se prueba exclusivamente sobre imágenes temporales de QEMU.
+
+## Manejo con ratón
+
+Inicio, Mi PC, X y Salir funcionan con clic izquierdo. Se ha verificado
+el recorrido completo sin atajos de teclado mediante tools/test_desktop95_mouse.py.
+En QEMU, haz clic dentro de la pantalla para capturar el ratón; Ctrl+Alt lo libera
+en la ventana GTK/SDL habitual. Esta prueba usa PS/2, no USB tablet.

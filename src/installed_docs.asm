@@ -79,10 +79,10 @@ fs_seed_docs:
     mov dword [edi+4], 0x7361632e
     mov dword [edi+RPARENT], ROOT_ID
     mov dword [edi+RKIND], 1
-    mov dword [edi+RLEN], 5013
+    mov dword [edi+RLEN], 5123
     add edi, RDATA
     mov esi, desk_cas
-    mov ecx, 5013
+    mov ecx, 5123
     rep movsb
 .no_desktop:
     mov edi, RECORDS+31*RSIZE
