@@ -915,28 +915,8 @@ cmd_castic:
     jae .syntax
     cmp byte [esi], ' '
     je .spaces_number
-    xor eax, eax
-    xor ebx, ebx
-.number:
-    cmp esi, [castic_end]
-    jae .number_done
-    movzx edx, byte [esi]
-    cmp dl, '0'
-    jb .number_done
-    cmp dl, '9'
-    ja .number_done
-    sub edx, '0'
-    cmp eax, 429496729
-    ja .syntax
-    imul eax, eax, 10
-    add eax, edx
+    call .sys_argument
     jc .syntax
-    inc ebx
-    inc esi
-    jmp .number
-.number_done:
-    test ebx, ebx
-    jz .syntax
     mov [castic_value], eax
     cmp byte [castic_operation], 5
     jne .nonzero_checked
@@ -1417,3 +1397,6 @@ sys_gfx_text4:
 .text_invalid:
     add esp, 160
     jmp syscall_service.gfx_invalid
+
+; Editable example installed in fresh roots.
+gfx_demo: incbin "examples/castic/graphics_api.cas"

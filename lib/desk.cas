@@ -13,3 +13,8 @@ fn label { syscall(23,t,p,c,a); }
 fn button { syscall(21,p,s,c,a); p += 524296; syscall(23,t,p,16777215,a); p -= 524296; }
 fn event { syscall(26,0,0,0,k); }
 fn mouse { syscall(25,0,0,0,x); syscall(25,1,0,0,y); syscall(25,2,0,0,v); }
+fn rectangle { syscall(21,p,s,c,a); }
+fn text { syscall(23,t,p,c,a); }
+fn mousex { syscall(25,0,0,0,x); }
+fn mousey { syscall(25,1,0,0,y); }
+fn cursor { syscall(25,4,0,0,z); }

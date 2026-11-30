@@ -73,6 +73,7 @@ def fresh():
     put(image,29,'util.cas',(Path(__file__).resolve().parent.parent/'lib/util.cas').read_bytes(),parent=25)
     put(image,31,'desk.cas',(Path(__file__).resolve().parent.parent/'lib/desk.cas').read_bytes(),parent=25)
     put(image,30,'desk.cas',(Path(__file__).resolve().parent.parent/'examples/castic/desktop.cas').read_bytes())
+    put(image,32,'gfxdemo.cas',(Path(__file__).resolve().parent.parent/'examples/castic/graphics_api.cas').read_bytes())
     return seal(image)
 
 def seed_guides(image):

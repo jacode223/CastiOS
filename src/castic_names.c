@@ -18,6 +18,7 @@ static int find(const char *s,u32 length){
 /* Return normalized byte length, or -1. Destination capacity is 8000. */
 int normalize(const char *source,u32 length,char *out){
  if(length>8000)return -1;
+ int graphics=0;
  count=0;used=0;
  /* Three passes: reserve old one-letter slots, collect declarations, emit. */
  for(u32 pass=0;pass<3;pass++){
@@ -56,14 +57,24 @@ int normalize(const char *source,u32 length,char *out){
    if(pass==0 && size==1 && c>='a'&&c<='z')used|=1U<<(c-'a');
    if(pass==0 && equal("use",source+start,size)){
     /* Preserve register-style library parameters and results. */
+    u32 next=at;
+    while(next<length&&(source[next]==' '||source[next]=='\t'||source[next]=='\n'||source[next]=='\r'))next++;
+    if(next+4<=length&&equal("desk",source+next,4)&&(next+4==length||!ident(source[next+4])))graphics=1;
     const char *reserved="ap sctkxyv";
     for(u32 i=0;reserved[i];i++)if(reserved[i]!=' ')used|=1U<<(reserved[i]-'a');
    }
+   if(pass==0&&graphics)used|=1U<<('z'-'a');
    if(pass==1 && declaration && !(size==1 && c>='a' && c<='z') && find(source+start,size)<0){
     const char *keywords[]={"int","let","fn","if","while","return","syscall","print","use"};
     for(u32 i=0;i<9;i++)if(equal(keywords[i],source+start,size))return -1;
     if(count==26)return -1;
-    u32 slot=0;while(slot<26&&(used&(1U<<slot)))slot++;
+    u32 slot=26;
+    if(graphics){
+     const char *params[]={"posicion","tamano","color","texto","resultado","mouse_x","mouse_y","cursor_position","input_event","mouse_buttons"};
+     const char *slots="psctaxyzkv";
+     for(u32 i=0;i<10;i++)if(equal(params[i],source+start,size))slot=(u32)(slots[i]-'a');
+    }
+    if(slot==26){slot=0;while(slot<26&&(used&(1U<<slot)))slot++;}
     if(slot==26)return -1;
     used|=1U<<slot;
     for(u32 i=0;i<size;i++)names[count].text[i]=source[start+i];

@@ -90,13 +90,26 @@ fs_seed_docs:
     mov dword [edi+4], 0x7361632e
     mov dword [edi+RPARENT], 25
     mov dword [edi+RKIND], 1
-    mov dword [edi+RLEN], 688
+    mov dword [edi+RLEN], 864
     add edi, RDATA
     mov esi, lib_deskcas
-    mov ecx, 688
+    mov ecx, 864
+    rep movsb
+    mov edi, RECORDS+32*RSIZE
+    mov esi, gfx_demo_name
+    mov ecx, 11
+    rep movsb
+    mov edi, RECORDS+32*RSIZE
+    mov dword [edi+RPARENT], ROOT_ID
+    mov dword [edi+RKIND], 1
+    mov dword [edi+RLEN], 671
+    add edi, RDATA
+    mov esi, gfx_demo
+    mov ecx, 671
     rep movsb
     popad
     ret
+gfx_demo_name db 'gfxdemo.cas',0
 fs_docs_name db 'docs',0
 fs_doc_table:
     dd fs_doc_name_5, 12, fs_doc_data_5, 451

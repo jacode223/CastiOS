@@ -273,3 +273,5 @@ Los componentes de terceros conservan sus licencias correspondientes, disponible
 CastiDesk 95 y variables con nombre: [guía de personalización](docs/DESKTOP95.md).
 
 USB HID i386: [teclado y ratón UHCI/EHCI, límites y pruebas](docs/USB_HID_I386.md).
+
+API gráfica Castic: [funciones, variables con nombre y ejemplo](docs/GRAFICOS_CASTIC.md).

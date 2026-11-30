@@ -67,3 +67,7 @@ Las sesiones Live nuevas y las instalaciones nuevas reciben la biblioteca inclui
 Las funciones se expanden durante la compilación y los programas siguen
 limitados a 4000 bytes de código AX05. No hay parámetros formales ni llamadas
 anidadas dentro de funciones.
+
+La API también admite rectangle(), text(), mousex(), mousey() y cursor().
+Consulta [los nombres descriptivos de los parámetros](GRAFICOS_CASTIC.md)
+para usar posicion, tamano, color, texto, resultado y las variables de entrada.
