@@ -286,3 +286,7 @@ La ISO multiarquitectura incluye `gfxdemo` en la shell x64: dibujo desde CPL3
 con salida mediante **q**. La [API gráfica NASM compartida](docs/GRAPHICS_MULTIARCH.md)
 permite usar los mismos nombres de macros en fuentes de 32 y 64 bits. Castic
 x64 aún no ejecuta las aplicaciones gráficas Castic de i386.
+
+Castic x64 incorpora `rect(x,y,ancho,alto,color);` y `waitkey();` para
+[compilar una primera aplicación gráfica dentro del sistema](docs/CASTIC_X64_GRAPHICS.md).
+Todavía no admite las variables ni las librerías del escritorio Castic i386.

@@ -39,7 +39,7 @@ comportamientos de validación.
 En la shell x64 ejecute `gfxdemo`. Dibuja un rectángulo y «Hola» desde CPL3;
 pulse **q** para salir. `syscheck` comprueba argumentos inválidos y cursor.
 
-Castic x64 sigue limitado a `print`; estas macros son para NASM. Las librerías
+Castic x64 admite `print`, `rect(...)` y `waitkey()`; véase [la guía](CASTIC_X64_GRAPHICS.md). Estas macros son para NASM. Las librerías
 Castic del escritorio i386 aún no pueden ejecutarse en x64. La entrada x64
 sigue siendo PS/2; esto no incorpora el driver USB HID i386 a x64.
 
