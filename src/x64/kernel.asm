@@ -272,6 +272,9 @@ long_entry:
     mov rdi, pidtest_cmd
     call streq
     jz .pidtest
+    mov rdi, gfxdemo_cmd
+    call streq
+    jz .gfxdemo
     mov rdi, syscheck_cmd
     call streq
     jz .syscheck
@@ -451,6 +454,10 @@ long_entry:
 .pidtest:
     mov rsi, app_pidtest
     mov ecx, app_pidtest_end-app_pidtest
+    jmp .launch
+.gfxdemo:
+    mov rsi, app_gfxdemo
+    mov ecx, app_gfxdemo_end-app_gfxdemo
     jmp .launch
 .syscheck:
     mov rsi, app_syscheck
@@ -826,7 +833,7 @@ uname_cmd db 'uname',0
 mem_cmd db 'mem',0
 halt_cmd db 'halt',0
 reboot_cmd db 'reboot',0
-help_text db 'castic fuente destino; shell list classic rescue new run',10,'help mount ls cd pwd mkdir cp cat stat echo write6 read6',10,'disks install ahciscan mousestat uname users groups reboot halt',10,0
+help_text db 'gfxdemo (q para salir); syscheck',10,'castic fuente destino; shell list classic rescue new run',10,'help mount ls cd pwd mkdir cp cat stat echo write6 read6',10,'disks install ahciscan mousestat uname users groups reboot halt',10,0
 ahciscan_cmd db 'ahciscan',0
 disks_cmd db 'disks',0
 install_cmd db 'install',0
@@ -863,6 +870,7 @@ guestcred_cmd db 'guestcred',0
 ps_cmd db 'ps',0
 reap_cmd db 'reap',0
 pidtest_cmd db 'pidtest64',0
+gfxdemo_cmd db 'gfxdemo',0
 syscheck_cmd db 'syscheck',0
 multi_cmd db 'multi64',0
 multifault_cmd db 'multifault64',0

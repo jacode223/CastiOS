@@ -281,3 +281,8 @@ API gráfica Castic: [funciones, variables con nombre y ejemplo](docs/GRAFICOS_C
 `make multiarch` genera `dist/CastiOS-Multiarch.iso` con selección de kernel
 al arrancar. i386 es la opción predeterminada; x86-64 sigue siendo experimental.
 Consulta [alcance y compatibilidad](docs/MULTIARCH.md).
+
+La ISO multiarquitectura incluye `gfxdemo` en la shell x64: dibujo desde CPL3
+con salida mediante **q**. La [API gráfica NASM compartida](docs/GRAPHICS_MULTIARCH.md)
+permite usar los mismos nombres de macros en fuentes de 32 y 64 bits. Castic
+x64 aún no ejecuta las aplicaciones gráficas Castic de i386.
