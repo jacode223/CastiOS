@@ -69,3 +69,10 @@ test-installer: i386
 	python3 tools/test_installer_errors.py
 	python3 tools/test_public_install_i386.py
 	python3 tools/test_public_install_write_i386.py
+
+# Both architectures on one BIOS boot medium; individual targets remain available.
+.PHONY: multiarch run-multiarch
+multiarch:
+	python3 tools/build_multiarch.py
+run-multiarch: multiarch
+	qemu-system-x86_64 -m 256 -cdrom dist/CastiOS-Multiarch.iso -boot d

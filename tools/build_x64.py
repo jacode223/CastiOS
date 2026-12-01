@@ -10,7 +10,7 @@ out=root/'build/x64'
 boot=out/'iso/boot/grub'
 boot.mkdir(parents=True,exist_ok=True)
 subprocess.run(['nasm','-f','bin',str(root/'examples/shell64/shell.asm'), '-o',str(out/'sample_shell.bin')],check=True)
-subprocess.run(['nasm','-f','bin','-Wall','-Werror','-w-implicit-abs-deprecated','-w-reloc-abs-word',
+subprocess.run(['nasm','-w-implicit-abs-deprecated','-f','bin','-Wall','-Werror','-w-reloc-abs-word',
                 '-w-reloc-abs-dword','-w-reloc-abs-qword',str(root/'src/x64/kernel.asm'),
                 '-o',str(out/'kernel64.bin')],check=True)
 subprocess.run(['grub-file','--is-x86-multiboot',str(out/'kernel64.bin')],check=True)

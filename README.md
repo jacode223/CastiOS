@@ -275,3 +275,9 @@ CastiDesk 95 y variables con nombre: [guía de personalización](docs/DESKTOP95.
 USB HID i386: [teclado y ratón UHCI/EHCI, límites y pruebas](docs/USB_HID_I386.md).
 
 API gráfica Castic: [funciones, variables con nombre y ejemplo](docs/GRAFICOS_CASTIC.md).
+
+## Medio i386 y x86-64
+
+`make multiarch` genera `dist/CastiOS-Multiarch.iso` con selección de kernel
+al arrancar. i386 es la opción predeterminada; x86-64 sigue siendo experimental.
+Consulta [alcance y compatibilidad](docs/MULTIARCH.md).
