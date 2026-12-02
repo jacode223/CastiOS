@@ -290,3 +290,6 @@ x64 aún no ejecuta las aplicaciones gráficas Castic de i386.
 Castic x64 incorpora `rect(x,y,ancho,alto,color);` y `waitkey();` para
 [compilar una primera aplicación gráfica dentro del sistema](docs/CASTIC_X64_GRAPHICS.md).
 Todavía no admite las variables ni las librerías del escritorio Castic i386.
+
+Consulta la [guía de particiones](docs/PARTICIONES.md) para montar FAT32 en
+particiones lógicas i386 y HSFS6 en particiones primarias MBR x64.

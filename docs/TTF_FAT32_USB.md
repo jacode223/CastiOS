@@ -102,7 +102,7 @@ concurrente de esas herramientas. El bitmap resultante se conserva aparte.
 
 - Hasta cuatro montajes FAT32 simultáneos, todos de solo lectura.
 - Discos IDE/AHCI y hasta cuatro dispositivos USB compatibles.
-- FAT32 directo, particiones MBR primarias 1..4 y GPT 1..128.
+- FAT32 directo, MBR primarias 1..4, lógicas 5..32 y GPT 1..128.
 - Validación CRC del encabezado GPT y de su matriz de particiones.
 - Sectores lógicos de 512 bytes y tamaños de cluster FAT32 de hasta 64 KiB.
 - Directorios, archivos, nombres cortos 8.3 y nombres largos ASCII.
@@ -111,7 +111,7 @@ concurrente de esas herramientas. El bitmap resultante se conserva aparte.
 - cat para texto, stat para metadatos y cp hacia ASFS.
 - mount sin argumentos lista los montajes; umount los retira.
 
-No hay escritura FAT32, formateo externo, particiones MBR extendidas,
+No hay escritura FAT32, formateo externo,
 FAT12/FAT16, exFAT, NTFS o ext4. Los otros volúmenes ASFS no se montan como
 volúmenes externos en esta revisión. /mnt queda reservado al espacio de
 montajes.

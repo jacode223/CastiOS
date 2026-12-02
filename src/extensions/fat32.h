@@ -38,6 +38,43 @@ static int gpt_entry(u32 d,const u8*chosen,u32 *start,u32 *length){
   if(!any||!*start||end<*start||end>=diskcap(d))return 0;
   *length=end-*start+1;return 1;
 }
+static int mbr_extended(u8 type) {
+  return type == 0x05 || type == 0x0f || type == 0x85;
+}
+static int mbr_logical(u32 disk, u32 index, u32 base, u32 size,
+                       u32 *start, u32 *length) {
+  u32 end = base + size;
+  u32 ebr = base;
+  for (u32 number = 5; number <= index; number++) {
+    if (dread(disk, ebr, sec) || le16(sec + 510) != 0xaa55)
+      return 0;
+    const u8 *data = sec + 446, *link = data + 16;
+    u32 offset = le32(data + 8), count = le32(data + 12);
+    if (!data[4] || data[4] == 0xee || mbr_extended(data[4]) ||
+        !offset || offset >= end - ebr || !count || count > end - ebr - offset)
+      return 0;
+    u32 next = le32(link + 8), span = le32(link + 12);
+    if (link[4] &&
+        (!mbr_extended(link[4]) || next >= size || base + next <= ebr ||
+         base + next < ebr + offset + count || !span || span > size - next))
+      return 0;
+    if (number == index) {
+      *start = ebr + offset;
+      *length = count;
+      return 1;
+    }
+    if (!link[4])
+      return 0;
+    ebr = base + next;
+  }
+  return 0;
+}
+static int protective_mbr(void) {
+  for (u32 i = 0; i < 4; i++)
+    if (sec[450 + i * 16] == 0xee)
+      return 1;
+  return 0;
+}
 static int partition(u32 d, u32 n, u32 *start, u32 *length) {
   u32 cap = diskcap(d);
   if (!cap || dread(d, 0, sec))
@@ -49,13 +86,23 @@ static int partition(u32 d, u32 n, u32 *start, u32 *length) {
   }
   if (le16(sec + 510) != 0xaa55)
     return 0;
-  if (sec[450] != 0xee) {
-    if (n > 4)
+  if (!protective_mbr()) {
+    if (n > 4) {
+      if (n > 32)
+        return 0;
+      for (u32 i = 0; i < 4; i++) {
+        const u8 *entry = sec + 446 + i * 16;
+        u32 base = le32(entry + 8), size = le32(entry + 12);
+        if (mbr_extended(entry[4]) && base && base < cap && size &&
+            size <= cap - base)
+          return mbr_logical(d, n, base, size, start, length);
+      }
       return 0;
+    }
     u8 *p = sec + 446 + (n - 1) * 16;
     *start = le32(p + 8);
     *length = le32(p + 12);
-    return p[4] && *start && *length && *start < cap && *length <= cap - *start;
+    return p[4] && !mbr_extended(p[4]) && *start && *length && *start < cap && *length <= cap - *start;
   }
   if (dread(d, 1, sec))
     return 0;
@@ -476,7 +523,7 @@ static void volumes(void) {
     xs("\n");
     if (dread(d, 0, sec) || le16(sec + 510) != 0xaa55)
       continue;
-    int gpt = sec[450] == 0xee;
+    int gpt = protective_mbr();
     if(gpt){
       /* Validate GPT CRC once, then print up to four entries per sector. */
       gpt_scan_disk=d;gpt_scan_count=0;u32 start,len;
@@ -490,9 +537,12 @@ static void volumes(void) {
       }
       continue;
     }
-    for (u32 p = 1; p <= 4; p++) {
+    for (u32 p = 1; p <= 32; p++) {
       u32 start, len;
-      if (!partition(d, p, &start, &len))continue;
+      if (!partition(d, p, &start, &len)) {
+        if (p >= 5) break;
+        continue;
+      }
       xs("  particion ");xn(p);xs(" LBA ");xn(start);xs(" sectores ");xn(len);xs("\n");
     }
   }

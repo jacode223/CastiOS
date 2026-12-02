@@ -302,6 +302,12 @@ long_entry:
     mov rdi, mount_cmd
     call streq
     jz .mount
+    mov rdi, mount_cmd
+    call cmd_prefix
+    jz .mountpart
+    mov rdi, volumes_cmd
+    call streq
+    jz .volumes
     mov rdi, ahciscan_cmd
     call streq
     jz .ahciscan
@@ -498,6 +504,12 @@ long_entry:
     jmp .out
 .mount:
     call hs6_mount
+    jmp .again
+.mountpart:
+    call part64_mount
+    jmp .again
+.volumes:
+    call part64_list
     jmp .again
 .ahciscan:
     call ahci64_probe
@@ -824,6 +836,7 @@ panic:
 %include "src/x64/ahci.asm"
 %include "src/x64/mouse.asm"
 %include "src/x64/diskinfo.asm"
+%include "src/x64/partitions.asm"
 
 welcome db 'CastiOS x86-64: long mode activo',10,0
 prompt db 'x64> ',0
@@ -833,9 +846,10 @@ uname_cmd db 'uname',0
 mem_cmd db 'mem',0
 halt_cmd db 'halt',0
 reboot_cmd db 'reboot',0
-help_text db 'gfxdemo (q para salir); syscheck',10,'castic fuente destino; shell list classic rescue new run',10,'help mount ls cd pwd mkdir cp cat stat echo write6 read6',10,'disks install ahciscan mousestat uname users groups reboot halt',10,0
+help_text db 'gfxdemo (q para salir); syscheck',10,'castic fuente destino; shell list classic rescue new run',10,'help volumes mount [1-4] ls cd pwd mkdir cp cat stat echo write6 read6',10,'disks install ahciscan mousestat uname users groups reboot halt',10,0
 ahciscan_cmd db 'ahciscan',0
 disks_cmd db 'disks',0
+volumes_cmd db 'volumes',0
 install_cmd db 'install',0
 mousestat_cmd db 'mousestat',0
 echo_buffer times 96 db 0

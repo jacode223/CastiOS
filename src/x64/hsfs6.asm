@@ -33,6 +33,8 @@ hs6_read_slot:
     mov rax, [hs6_header+24]
     cmp rax, 80
     jb .bad
+    cmp rax, [hs6_mount_limit]
+    ja .bad
     mov rdi, hs6_table
     mov r12d, ebx
     shl r12d, 5
@@ -73,9 +75,16 @@ hs6_sum:
     jnz .loop
     ret
 hs6_mount:
+    xor eax, eax
+    mov edx, 0x10000000
+    jmp hs6_mount_at
+hs6_mount_partition:
+    ; EAX = absolute LBA, EDX = partition sector count.
+hs6_mount_at:
     mov byte [hs6_ready], 0
     mov dword [hs6_cwd], 0
-    mov dword [hs6_base], 0
+    mov [hs6_base], eax
+    mov [hs6_mount_limit], rdx
 .try_base:
     mov qword [hs6_reserved_high], 80
     mov byte [hs6_first], 0
@@ -113,6 +122,7 @@ hs6_mount:
     cmp dword [hs6_base], 0
     jne .unavailable
     mov dword [hs6_base], 32768
+    sub qword [hs6_mount_limit], 32768
     jmp .try_base
 .unavailable:
     mov rsi, hs6_mount_bad
@@ -237,6 +247,7 @@ hs6_generation dq 0
 hs6_total dq 0
 hs6_reserved_high dq 80
 hs6_base dd 0
+hs6_mount_limit dq 0x10000000
 align 16
 hs6_header times 512 db 0
 hs6_sector times 512 db 0
