@@ -1,9 +1,13 @@
-TECLADO USB HID - CASTIOS 0.32
-castctl usbscan configura el primer teclado HID boot de alta velocidad
-conectado directamente a EHCI. castctl usbkbd muestra su estado.
-El teclado escribe en la shell; funciona con discos USB al mismo tiempo.
-Los discos EHCI FAT32 siguen siendo de solo lectura. Tras conectar o
-retirar uno, usa castctl usbscan y vuelve a montarlo; usbinfo indica
-desconexion y contador de fallos. Las lecturas reintentan fallos breves.
-El teclado PS/2 sigue disponible. Sin hubs, teclado USB lento o xHCI.
-No hay raton USB; el mouse PS/2 funciona por separado.
+TECLADO Y RATON USB HID (EXPERIMENTAL)
+Deteccion al arrancar. castctl usbkbd muestra teclados y ratones.
+UHCI: hasta dos interfaces boot HID en puertos raiz, low/full-speed.
+Teclado: letras, numeros, Shift, Ctrl y teclas basicas, distribucion US.
+Raton: movimiento relativo y tres botones. La shell y Castic comparten
+la entrada. El escritorio permite Inicio, Mi PC, X y Salir con clic.
+Reconectar en el mismo UHCI vuelve a detectar si no hay discos en el.
+EHCI: conserva teclado y raton boot de alta velocidad en puertos raiz.
+Sin hubs ni HID en xHCI/OHCI; sin rueda ni reportes HID personalizados.
+USB 3 conectado a xHCI no queda soportado por este driver HID.
+Para buscar manualmente: castctl usbscan. Desmonta primero los USB;
+el escaneo invalida montajes. El almacenamiento sigue de solo lectura.
+PS/2 sigue disponible. Probado en QEMU; falta validar hardware real.

@@ -391,7 +391,8 @@ syscall64_table:
     dq syscall80.abi_version, syscall80.console_size, syscall80.fb_width
     dq syscall80.fb_height, syscall80.shell_id
     dq syscall80.key_poll
-    times 18 dq syscall80.nosys
+    dq gfx64_rect_sys, gfx64_text_sys, gfx64_cursor_sys
+    times 15 dq syscall80.nosys
 
 ; #PF and #GP push an error code before RIP, CS, RFLAGS, user RSP, SS.
 page_fault:
@@ -564,7 +565,39 @@ app_syscheck:
     int 0x80
     cmp rax, -14
     jne .fail
-    mov ebx, 32
+    mov eax, 28
+    int 0x80
+    cmp rax, -19
+    je .graphics_done
+    mov eax, 32
+    xor edi, edi
+    xor esi, esi
+    int 0x80
+    cmp rax, -22
+    jne .fail
+    mov eax, 32
+    mov edi, 0xffffffff
+    mov esi, 0x00010001
+    int 0x80
+    cmp rax, -22
+    jne .fail
+    mov eax, 33
+    mov edi, 1
+    xor esi, esi
+    int 0x80
+    cmp rax, -22
+    jne .fail
+    mov eax, 34
+    int 0x80
+    mov edx, eax
+    and edx, 65535
+    cmp edx, 959
+    ja .fail
+    shr eax, 16
+    cmp eax, 599
+    ja .fail
+.graphics_done:
+    mov ebx, 35
 .loop:
     mov eax, ebx
     int 0x80
@@ -761,3 +794,27 @@ clear_user_slot:
     ret
 
 key_ext_prefix db 0
+
+%include "src/x64/graphics.asm"
+%include "lib/graphics.inc"
+app_gfxdemo:
+    gfx_rectangle (100 | (100 << 16)), (300 | (100 << 16)), 0x008080
+    test rax, rax
+    js .fail
+    gfx_text 'Hola', (110 | (120 << 16)), 0xffffff
+    test rax, rax
+    js .fail
+    gfx_cursor
+.wait:
+    mov eax, 31
+    int 0x80
+    cmp eax, 'q'
+    jne .wait
+    xor eax, eax
+    xor edi, edi
+    int 0x80
+.fail:
+    mov edi, 79
+    xor eax, eax
+    int 0x80
+app_gfxdemo_end:

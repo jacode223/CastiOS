@@ -1,6 +1,6 @@
-; Castic 0.1: native, deliberately small x86-64 compiler in the kernel.
-; Grammar: statements "print TEXT", separated by newline or semicolon.
-; Output: a CSH1 executable, using int 80h write and exit, <=511 bytes.
+; Castic x64 graphics preview: native, deliberately small x86-64 compiler in the kernel.
+; Grammar: print TEXT; rect(x,y,w,h,rgb); waitkey();
+; Output: a CSH1 executable using int 80h, <=511 bytes.
 ; Entire source is compiled/validated before committing a new output file.
 castic_compile:
     cmp byte [hs6_ready], 1
@@ -77,6 +77,10 @@ castic_compile:
     je .skip
     test al, al
     jz .finish
+    cmp dword [r12], 'rect'
+    je .rectangle
+    cmp dword [r12], 'wait'
+    je .waitkey
     cmp dword [r12], 0x6e697270 ; prin
     jne .syntax
     cmp byte [r12+4], 't'
@@ -146,6 +150,133 @@ castic_compile:
     mov r13, rdi
     inc r15d
     jmp .statement
+.rectangle:
+    add r12, 4
+    call .ws
+    cmp byte [r12], '('
+    jne .syntax
+    inc r12
+    xor ecx, ecx
+.rect_arg:
+    call .number
+    jc .syntax
+    cmp ecx, 4
+    je .color_arg
+    cmp eax, 65535
+    ja .syntax
+    cmp ecx, 2
+    jb .arg_ok
+    test eax, eax
+    jz .syntax
+    jmp .arg_ok
+.color_arg:
+    cmp eax, 0xffffff
+    ja .syntax
+.arg_ok:
+    mov [castic_args+rcx*4], eax
+    inc ecx
+    call .ws
+    cmp ecx, 5
+    je .rect_close
+    cmp byte [r12], ','
+    jne .syntax
+    inc r12
+    jmp .rect_arg
+.rect_close:
+    cmp byte [r12], ')'
+    jne .syntax
+    inc r12
+    call .terminator
+    jc .syntax
+    mov rsi, castic_rect_code
+    mov ecx, castic_rect_end-castic_rect_code
+    call .emit
+    jc .too_big
+    mov eax, [castic_args+4]
+    shl eax, 16
+    or eax, [castic_args]
+    mov [r13+castic_rect_pos-castic_rect_end], eax
+    mov eax, [castic_args+12]
+    shl eax, 16
+    or eax, [castic_args+8]
+    mov [r13+castic_rect_size-castic_rect_end], eax
+    mov eax, [castic_args+16]
+    mov [r13+castic_rect_color-castic_rect_end], eax
+    jmp .statement
+.waitkey:
+    cmp dword [r12+4], 'key('
+    jne .syntax
+    add r12, 8
+    call .ws
+    cmp byte [r12], ')'
+    jne .syntax
+    inc r12
+    call .terminator
+    jc .syntax
+    mov rsi, castic_wait_code
+    mov ecx, castic_wait_end-castic_wait_code
+    call .emit
+    jc .too_big
+    jmp .statement
+; Emit only after syntax is fully validated; reserve the final exit sequence.
+.emit:
+    lea rax, [r13+rcx+8]
+    cmp rax, castic_binary+511
+    ja .emit_bad
+    mov rdi, r13
+    rep movsb
+    mov r13, rdi
+    inc r15d
+    clc
+    ret
+.emit_bad:
+    stc
+    ret
+.terminator:
+    call .ws
+    cmp byte [r12], ';'
+    jne .number_bad
+    inc r12
+    clc
+    ret
+.ws:
+    mov al, [r12]
+    cmp al, ' '
+    je .ws_next
+    cmp al, 9
+    je .ws_next
+    cmp al, 10
+    je .ws_next
+    cmp al, 13
+    jne .ws_end
+.ws_next:
+    inc r12
+    jmp .ws
+.ws_end:
+    ret
+.number:
+    call .ws
+    xor eax, eax
+    movzx edx, byte [r12]
+    sub edx, '0'
+    cmp edx, 9
+    ja .number_bad
+.digit:
+    imul rax, rax, 10
+    add rax, rdx
+    mov edx, 0xffffffff
+    cmp rax, rdx
+    ja .number_bad
+    inc r12
+    movzx edx, byte [r12]
+    sub edx, '0'
+    cmp edx, 9
+    jbe .digit
+    clc
+    ret
+.number_bad:
+    stc
+    ret
 .skip:
     inc r12
     jmp .statement
@@ -229,6 +360,39 @@ castic_text_len dd 0
 castic_usage db 'Uso: castic fuente destino',10,0
 castic_exists db 'Castic: destino existe; no se sobrescribe',10,0
 castic_read_error db 'Castic: fuente no valida, disco o fuente >256 bytes',10,0
-castic_syntax db 'Castic: sintaxis invalida; usa print texto',10,0
+castic_syntax db 'Castic: sintaxis invalida; print texto / rect(...) / waitkey();',10,0
 castic_too_big db 'Castic: programa compilado excede 511 bytes',10,0
 castic_success db 'Castic: compilado x86-64',10,0
+
+castic_args times 5 dd 0
+; Position-independent templates copied into the CPL3 executable.
+castic_rect_code:
+    mov eax, 32
+    db 0xbf
+castic_rect_pos: dd 0
+    db 0xbe
+castic_rect_size: dd 0
+    db 0xba
+castic_rect_color: dd 0
+    int 0x80
+    test rax, rax
+    jns .ok
+    mov edi, eax
+    neg edi
+    xor eax, eax
+    int 0x80
+.ok:
+castic_rect_end:
+castic_wait_code:
+    mov eax, 31
+    int 0x80
+    cmp eax, -11
+    je castic_wait_code
+    test eax, eax
+    jns .ok
+    mov edi, eax
+    neg edi
+    xor eax, eax
+    int 0x80
+.ok:
+castic_wait_end:

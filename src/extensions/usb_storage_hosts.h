@@ -20,12 +20,12 @@ static int modern_enumerate(u32 port,u32 slot_type,u32 index,int legacy){
   struct xslot*s=&H.dev[index];struct usbdev d;zero(&d,sizeof d);
   u8 desc[1024];u32 speed=1;
   d.port=port;
-  if(legacy){d.backend=2;d.mps0=8;}
+  if(legacy){d.backend=2;d.mps0=8;d.low=!!(lin(16+2*port)&256);}
   else{if(!xaddress(s,port,slot_type))return 0;d.backend=1;d.hostindex=index;d.address=s->id;speed=s->speed;}
   if(devcontrol(&d,0x80,6,0x100,0,desc,8)!=8)return 0;
   u32 mps=desc[7];
   if(legacy){
-    if(mps!=8&&mps!=16&&mps!=32&&mps!=64)return 0;
+    if((d.low&&mps!=8)||(mps!=8&&mps!=16&&mps!=32&&mps!=64))return 0;
     d.mps0=mps;
     if(devcontrol(&d,0,5,port+1,0,0,0)<0)return 0;
     d.address=port+1;delay(2);
@@ -40,7 +40,9 @@ static int modern_enumerate(u32 port,u32 slot_type,u32 index,int legacy){
   if(devcontrol(&d,0x80,6,0x200,0,desc,9)!=9)return 0;
   u32 size=le16(desc+2);if(size<9||size>sizeof desc)return 0;
   if(devcontrol(&d,0x80,6,0x200,0,desc,size)!=(int)size)return 0;
-  d.cfg=desc[5];int iface=0,last=0;u32 bi=0,bo=0;
+  d.cfg=desc[5];
+  if(legacy&&uhci_hid_config(&d,desc,size))return 1;
+  int iface=0,last=0;u32 bi=0,bo=0;
   for(u32 o=0;o+2<=size;){
     u32 len=desc[o],type=desc[o+1];if(len<2||len>size-o)return 0;
     if(type==4){
@@ -90,11 +92,22 @@ static void uhci_scan(u32 bdf){
  if(!uhci_start(bdf)){xs("USB UHCI: fallo inicializacion.\n");return;}
  u32 found=0;delay(10);
  for(u32 p=0;p<2&&U.count<4&&!L.dead;p++){
-  u32 off=16+2*p;if(!(lin(off)&1)||(lin(off)&256))continue;
+  u32 off=16+2*p;if(!(lin(off)&1))continue;
   lout(off,1<<9);delay(6);lout(off,0);delay(1);lout(off,4|10);delay(1);
   if((lin(off)&5)!=5)continue;
   lout(off,4|10);
   if(modern_enumerate(p,0,0,1))found++;else lout(off,10);
  }
- xs("USB UHCI: ");xn(found);xs(" disco(s).\n");
+ uhci_hid_start();
+ xs("USB UHCI: ");xn(found);xs(" dispositivo(s); HID: ");xn(L.hid_count);xs(" interfaz(es).\n");
+}
+
+/* Re-enumerate only an input-only UHCI host after a root-port connection.
+ * Never reset a controller carrying mounted mass storage automatically. */
+static void uhci_hotplug(void){
+ if(!L.io||L.dead)return;
+ for(u32 i=0;i<U.count;i++)if(U.d[i].backend==2)return;
+ if((lin(16)&3)!=3&&(lin(18)&3)!=3)return;
+ u32 bdf=L.bdf;
+ if(uhci_stop())uhci_scan(bdf);
 }

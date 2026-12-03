@@ -1,0 +1,29 @@
+// API grafica del sistema. Sin numeros de syscall en la aplicacion.
+use desk;
+int posicion = 6553700;  // x=100, y=100
+int tamano = 6553900;   // ancho=300, alto=100
+int color = 12632256;
+int resultado = 0;
+int texto = 'Hola';
+int mouse_x = 0;
+int mouse_y = 0;
+int mouse_buttons = 0;
+int cursor_position = 0;
+int input_event = 0;
+rectangle();
+posicion = 7864430; // x=110, y=120
+color = 0;
+text();
+while (input_event != 113) {
+    event();
+    mousex();
+    mousey();
+    cursor();
+    // Un clic cambia el texto del panel.
+    if (input_event == 137) {
+        texto = 'Clic';
+        text();
+    }
+    if (input_event == 27) { input_event = 113; }
+}
+return resultado;

@@ -112,7 +112,7 @@ ext_api:
     dd fb_addr, fb_pitch, fb_width, fb_height, ext_free, persistent
     dd ext_raw_write, ext_raw_flush, disk_selected, fs_base, 0
     dd ext_kbd_emit, mouse_gui, mouse_x, mouse_y, mt_count, mt_active
-    dd mouse_click, mouse_event, mt_table, mouse_buttons
+    dd mouse_click, mouse_event, mt_table, mouse_buttons, usb_mouse_ready
 ; Called from CPL0 C runtime; serialize with the IRQ1 producer.
 ext_kbd_emit:
     pushfd

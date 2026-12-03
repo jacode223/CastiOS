@@ -1,3 +1,24 @@
+# CastiOS 0.37-exp2 — instalador gráfico experimental
+
+Esta rama contiene un asistente de instalación i386 inspirado visualmente en los instaladores clásicos de Windows XP, con código y recursos propios.
+
+Arranca la ISO Live y ejecuta `install` sin argumentos. Usa Enter para avanzar, 1–4 para seleccionar un disco y Esc para volver o cancelar antes de copiar. Enter sobre la unidad inicia el borrado inmediatamente.
+
+**Instala en un disco completo y destruye sus particiones. No soporta instalación en una partición ni dual boot seguro.** Para actualizar una instalación existente, consulta el comando `update` y sus límites; no uses `install`.
+
+- Pantallas de bienvenida, selección, progreso y resultado.
+- Modelo, capacidad accesible y elegibilidad de hda–hdd.
+- Copia de GRUB, kernel, archivos iniciales y espejo HSFS5.
+- Vaciado de caché y lectura completa de las regiones escritas antes de declarar éxito.
+- Módulo Live separado (`setup.bin`, unos 6 KiB); no se incorpora al sistema instalado.
+- Interfaz de teclado. Ratón, particiones, UEFI y recuperación transaccional de una instalación interrumpida quedan pendientes.
+
+Compila con `make i386`. La imagen está en `build/CastiOS.iso`. Ejecuta `make test-installer` para las pruebas de instalación sobre discos temporales de QEMU.
+
+Consulta [la guía del instalador](docs/INSTALADOR_GRAFICO.md) para arquitectura, límites y validación.
+
+---
+
 # CastiOS
 
 **Sistema operativo experimental para PC, con kernel propio, shell, escritorio gráfico y herramientas de programación integradas.**
@@ -152,9 +173,9 @@ exec /desk.app
 
 | Tecla | Acción |
 |---|---|
-| `1` | Información |
-| `2` | Discos detectados |
-| `3` | Ayuda |
+| `1` | Abrir información |
+| `S` | Abrir/cerrar Inicio (tecla s minúscula) |
+| `C` | Cerrar ventana (tecla c minúscula) |
 | `Q` o `Escape` | Volver a la terminal |
 
 El código principal está en `/desk.cas` y utiliza `/lib/desk.cas`.
@@ -248,3 +269,27 @@ Abre una [issue](https://github.com/jacode223/CastiOS/issues) e incluye:
 Consulta el archivo [LICENSE](LICENSE).
 
 Los componentes de terceros conservan sus licencias correspondientes, disponibles junto a sus fuentes.
+
+CastiDesk 95 y variables con nombre: [guía de personalización](docs/DESKTOP95.md).
+
+USB HID i386: [teclado y ratón UHCI/EHCI, límites y pruebas](docs/USB_HID_I386.md).
+
+API gráfica Castic: [funciones, variables con nombre y ejemplo](docs/GRAFICOS_CASTIC.md).
+
+## Medio i386 y x86-64
+
+`make multiarch` genera `dist/CastiOS-Multiarch.iso` con selección de kernel
+al arrancar. i386 es la opción predeterminada; x86-64 sigue siendo experimental.
+Consulta [alcance y compatibilidad](docs/MULTIARCH.md).
+
+La ISO multiarquitectura incluye `gfxdemo` en la shell x64: dibujo desde CPL3
+con salida mediante **q**. La [API gráfica NASM compartida](docs/GRAPHICS_MULTIARCH.md)
+permite usar los mismos nombres de macros en fuentes de 32 y 64 bits. Castic
+x64 aún no ejecuta las aplicaciones gráficas Castic de i386.
+
+Castic x64 incorpora `rect(x,y,ancho,alto,color);` y `waitkey();` para
+[compilar una primera aplicación gráfica dentro del sistema](docs/CASTIC_X64_GRAPHICS.md).
+Todavía no admite las variables ni las librerías del escritorio Castic i386.
+
+Consulta la [guía de particiones](docs/PARTICIONES.md) para montar FAT32 en
+particiones lógicas i386 y HSFS6 en particiones primarias MBR x64.

@@ -72,28 +72,44 @@ fs_seed_docs:
     mov esi, lib_utilcas
     mov ecx, 36
     rep movsb
+    cmp dword [0x68000], 'CASN'
+    jne .no_desktop
     mov edi, RECORDS+30*RSIZE
     mov dword [edi], 0x6b736564
     mov dword [edi+4], 0x7361632e
     mov dword [edi+RPARENT], ROOT_ID
     mov dword [edi+RKIND], 1
-    mov dword [edi+RLEN], 1860
+    mov dword [edi+RLEN], 5123
     add edi, RDATA
     mov esi, desk_cas
-    mov ecx, 1860
+    mov ecx, 5123
     rep movsb
+.no_desktop:
     mov edi, RECORDS+31*RSIZE
     mov dword [edi], 0x6b736564
     mov dword [edi+4], 0x7361632e
     mov dword [edi+RPARENT], 25
     mov dword [edi+RKIND], 1
-    mov dword [edi+RLEN], 133
+    mov dword [edi+RLEN], 864
     add edi, RDATA
     mov esi, lib_deskcas
-    mov ecx, 133
+    mov ecx, 864
+    rep movsb
+    mov edi, RECORDS+32*RSIZE
+    mov esi, gfx_demo_name
+    mov ecx, 11
+    rep movsb
+    mov edi, RECORDS+32*RSIZE
+    mov dword [edi+RPARENT], ROOT_ID
+    mov dword [edi+RKIND], 1
+    mov dword [edi+RLEN], 671
+    add edi, RDATA
+    mov esi, gfx_demo
+    mov ecx, 671
     rep movsb
     popad
     ret
+gfx_demo_name db 'gfxdemo.cas',0
 fs_docs_name db 'docs',0
 fs_doc_table:
     dd fs_doc_name_5, 12, fs_doc_data_5, 451
@@ -111,7 +127,7 @@ fs_doc_table:
     dd fs_doc_name_17, 8, fs_doc_data_17, 720
     dd fs_doc_name_18, 11, fs_doc_data_18, 2018
     dd fs_doc_name_19, 10, fs_doc_data_19, 846
-    dd fs_doc_name_20, 10, fs_doc_data_20, 576
+    dd fs_doc_name_20, 10, fs_doc_data_20, 871
 fs_doc_name_5 db 'ARCHIVOS.TXT'
 fs_doc_data_5:
     incbin "docs/on_disk/ARCHIVOS.TXT"

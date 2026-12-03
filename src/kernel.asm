@@ -1,4 +1,4 @@
-; CastiOS 0.36: bounded clean-room PE32 inspection for Win32 groundwork.
+; CastiOS 0.37-exp2: bounded clean-room PE32 inspection for Win32 groundwork.
 bits 16
 org 0x10000
 %include "src/drivers/abi.inc"
@@ -127,6 +127,9 @@ protected:
     mov edi, 0x30000
     xor eax, eax
     mov ecx, (0x60000-0x30000)/4
+    rep stosd
+    mov edi, 0x6e000
+    mov ecx, 0x2000/4
     rep stosd
     ; IDT: parada explicita en excepciones; IRQ0 actualiza el reloj.
     mov edi, IDT
@@ -507,7 +510,7 @@ number:
 ; PS/2 set 1: ASCII US, Shift, Caps Lock, extendidas arriba/abajo.
 getkey:
 .wait:
-    call [0x2001c]              ; poll EHCI HID interrupt endpoint, if active
+    call [0x2001c]              ; poll USB HID interrupt endpoints and UHCI hotplug
     cmp byte [mouse_gui], 1
     jne .keyboard
     cmp byte [mouse_click], 0
@@ -1212,7 +1215,7 @@ d_%1 db %3,0
 DESC help, 'help', 'help [comando] - ayuda general o especifica'
 DESC clear, 'clear', 'clear - limpiar pantalla'
 DESC echo, 'echo', 'echo TEXTO - mostrar texto'
-DESC version, 'version', 'version - CastiOS 0.36, kernel de 32 bits'
+DESC version, 'version', 'version - CastiOS 0.37-exp2, kernel de 32 bits'
 DESC whoami, 'whoami', 'whoami - identidad de la sesion'
 DESC uptime, 'uptime', 'uptime - segundos desde el arranque (PIT 100 Hz)'
 DESC mem, 'mem', 'mem - memoria convencional informada por BIOS'
@@ -1238,7 +1241,7 @@ DESC drvinfo, 'drvinfo', 'drvinfo NOMBRE - datos del driver'
 DESC drvread, 'drvread', 'drvread NOMBRE - leer driver'
 DESC drvwrite, 'drvwrite', 'drvwrite NOMBRE TEXTO - escribir driver'
 DESC drvtest, 'drvtest', 'drvtest - probar drivers'
-DESC install, 'install', 'install DISCO - instalar CastiOS'
+DESC install, 'install', 'install [DISCO] - asistente Live / modo texto'
 DESC nano, 'nano', 'nano RUTA - editor (Ctrl-O, Ctrl-X)'
 DESC mkdir, 'mkdir', 'mkdir RUTA - crear carpeta'
 DESC cd, 'cd', 'cd RUTA - cambiar carpeta (/, ., ..)'
@@ -1274,7 +1277,7 @@ DESC umount, 'umount', 'umount /mnt/NOMBRE - desmontar'
 DESC volumes, 'volumes', 'volumes - discos y particiones MBR/GPT'
 DESC usbscan, 'usbscan', 'usbscan - detectar USB EHCI/UHCI/xHCI'
 DESC usbinfo, 'usbinfo', 'usbinfo - informacion de discos USB'
-DESC usbkbd, 'usbkbd', 'usbkbd - estado del teclado USB HID EHCI'
+DESC usbkbd, 'usbkbd', 'usbkbd - estado de teclado y raton USB HID'
 DESC font, 'font', 'font RUTA.ttf | font default - fuente terminal'
 DESC cp, 'cp', 'cp ORIGEN DESTINO - copiar archivo; FAT32 solo lectura'
 DESC mv, 'mv', 'mv ORIGEN DESTINO - mover/renombrar archivo HSFS'
@@ -1298,10 +1301,10 @@ castctl_help db 'castctl: write append fsinfo raminfo mem time color console dis
 n_about db 'about',0
 n_cls db 'cls',0
 n_theme db 'theme',0
-title db 'CastiOS 0.36',10,'HELP: comandos | PgUp/PgDn: scroll',10,0
+title db 'CastiOS 0.37-exp2',10,'HELP: comandos | PgUp/PgDn: scroll',10,0
 prompt db 'CastiOS> ',0
        times 32-($-prompt) db 0
-versionmsg db 'CastiOS 0.36 | x86 | CPL3 | HSFS5 | USB HID',10,0
+versionmsg db 'CastiOS 0.37-exp2 | x86 | CPL3 | HSFS5 | USB HID',10,0
 usermsg db 'root (sesion unica; sin autenticacion)',10,0
 secondsmsg db ' segundos',10,0
 memmsg db ' KiB convencionales (no representa toda la RAM)',10,0
@@ -1508,6 +1511,7 @@ lib_utilcas: incbin "lib/util.cas"
 lib_io: incbin "lib/io.inc"
 lib_math: incbin "lib/math.inc"
 
+%include "src/castic_graphics.asm"
 times 0x10000-($-$$) db 0
 incbin "build/nasm_runtime.bin"
 %include "src/castic.asm"

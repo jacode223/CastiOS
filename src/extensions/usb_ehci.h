@@ -2,7 +2,7 @@
 struct usbdev {
   u32 cap, port;
   u16 vid, pid, mpsin, mpsout;
-  u8 backend, hostindex, mps0;
+  u8 backend, hostindex, mps0, low;
   u8 address, epin, epout, cfg, iface, tin, tout, valid;
   u32 errors;
 };
@@ -27,6 +27,7 @@ static struct {
   u8 hid_active, hid_toggle;
 } U;
 #include "usb_xhci.h"
+static void hid_mouse_emit(int,int,u8,u8);
 #include "usb_uhci.h"
 static int async_stop(void) {
   if (!U.op)
@@ -88,7 +89,10 @@ static void usb_keyboard_start(void) {
   for(u32 i=0;i<1024;i++)frames[i]=head|2;
   barrier(); U.op[5]=U.frame_dma; U.op[0]|=16U; U.hid_active=1;
 }
+static void uhci_hotplug(void);
 static void usb_keyboard_poll(void) {
+  uhci_hotplug();
+  uhci_hid_poll();
   if(!U.hid_active||U.dead)return;
   u32 kt=U.kbd_count&&U.kbd[0].valid?((volatile u32 *)(U.hid_dma+128))[2]:0x80;
   u32 mt=U.mouse_count&&U.mouse.valid?((volatile u32 *)(U.mouse_dma+128))[2]:0x80;
@@ -107,7 +111,7 @@ static void usb_keyboard_poll(void) {
   }
   if(!(mt&0x80)){
     if((mt&0x7c)||((mt>>16)&0x7fff)||!(U.op[0x44/4+U.mouse.port]&1)){
-      U.mouse.valid=0; U.mouse_keys.buttons=0; *X.mouse_buttons=0;
+      U.mouse.valid=0; U.mouse_keys.buttons=0; *X.mouse_buttons=0; *X.usb_mouse_ready=0;
     }else{
       hid_boot_mouse_report(&U.mouse_keys,(const u8 *)(U.mouse_dma+512),3,hid_mouse_emit);
       U.mouse_toggle^=1;hid_qh_arm(&U.mouse,U.mouse_dma,3,U.mouse_toggle,1);
@@ -397,7 +401,7 @@ static int usb_enumerate(u32 port) {
     struct usbkbd *m=&U.mouse;zero(m,sizeof *m);
     m->port=port;m->vid=d.vid;m->pid=d.pid;m->address=d.address;
     m->iface=mouse_iface;m->epin=mouse_ep;m->mps=mouse_mps;m->interval=mouse_interval;m->valid=1;
-    U.mouse_count=1;return 1;
+    U.mouse_count=1;*X.usb_mouse_ready=1;return 1;
   }
   if(U.count==4)return 0;
   if (!d.epin || !d.epout || ucontrol(d.address, 0, 9, d.cfg, 0, 0, 0) < 0)
@@ -406,7 +410,7 @@ static int usb_enumerate(u32 port) {
 }
 #include "usb_storage_hosts.h"
 static void ehci_scan(u32 bdf) {
-  if(U.mouse_count){ U.mouse_keys.buttons=0; *X.mouse_buttons=0; }
+  if(U.mouse_count){ U.mouse_keys.buttons=0; *X.mouse_buttons=0; *X.usb_mouse_ready=0; }
   if (U.hid_active && U.kbd_count) {
     const u8 release[8] = {0};
     hid_boot_report(&U.kbd[0].keys, release, X.key_emit);
@@ -541,7 +545,7 @@ static void usb_scan(void){
   if(lsafe){
     for(u32 i=0;i<usb_pci_n[1]&&U.count<4;i++){
       u32 old=U.count;uhci_scan(usb_pci[1][i]);
-      if(U.count>old||!uhci_stop())break;
+      if(U.count>old||L.hid_count||i+1==usb_pci_n[1]||!uhci_stop())break;
     }
   }else xs("USB UHCI: DMA no detenido.\n");
   if(safe){
@@ -578,6 +582,13 @@ static void usb_info(void) {
     xs("Sin discos USB compatibles.\n");
 }
 static void usb_kbd_info(void){
+ u32 active=0;for(u32 i=0;i<L.hid_count;i++)active+=L.input[i].valid;
+ xs("UHCI HID activos: ");xn(active);xs(" interfaz(es).\n");
+ for(u32 i=0;i<L.hid_count;i++){
+  struct lhid*h=&L.input[i];xs(h->kind==1?"Teclado UHCI puerto ":"Raton UHCI puerto ");xn(h->dev.port+1);
+  xs(h->dev.low?" low-speed":" full-speed");xs(h->valid?" activo.\n":" desconectado/error.\n");
+ }
+ if(U.mouse_count)xs(U.mouse.valid?"Raton EHCI activo.\n":"Raton EHCI desconectado/error.\n");
  if(!U.scanned){xs("Ejecuta usbscan para buscar teclados USB HID.\n");return;}
  for(u32 i=0;i<U.kbd_count;i++){
   struct usbkbd*k=&U.kbd[i];

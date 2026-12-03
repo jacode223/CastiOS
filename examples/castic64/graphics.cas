@@ -1,0 +1,5 @@
+print Castic x64: pulsa una tecla para salir
+rect(100,100,300,100,32896);
+rect(110,110,280,8,16777215);
+waitkey();
+print Fin de la demo

@@ -1,59 +1,122 @@
-use desk;
-int a = 0;
-int b = 0;
-f();
-syscall(21,0,3146752,2644112,b);
-syscall(23,'Cast',1048616,16777215,b);
-syscall(23,'iOS',1048648,16777215,b);
-syscall(21,47185920,3146752,1189949,b);
-syscall(23,'Q',48169000,16777215,b);
-syscall(23,'/Esc',48169008,16777215,b);
-syscall(21,3932200,4194544,2372461,b);
-syscall(21,9175080,4194544,2654875,b);
-syscall(21,14417960,4194544,3436219,b);
-syscall(23,'1',5505080,16777215,b);
-syscall(23,'2',10747960,16777215,b);
-syscall(23,'3',15990840,16777215,b);
-syscall(23,'Info',5505112,16777215,b);
-syscall(23,'Disc',10747992,16777215,b);
-syscall(23,'os',10748024,16777215,b);
-syscall(23,'Uso',15990872,16777215,b);
-int d = 0;
-int n = 0;
-a = 49;
-while (a != 113) {
-    if (a >= 49) {
-        if (a <= 51) {
-            syscall(21,3932192,14680068,1519443,b);
-            syscall(21,3932480,4194496,2372461,b);
+// CastiDesk 95: cambia primero estos colores (RGB decimal).
+// Posicion = x + y * 65536. Tamano = ancho + alto * 65536.
+// Castic usa enteros sin signo. Hasta 26 variables en total.
+int desktop_color = 32896;
+int panel_color = 12632256;
+int title_color = 128;
+int light_color = 16777215;
+int shadow_color = 8421504;
+int ink_color = 0;
+int taskbar_position = 37093376;
+int taskbar_size = 2229184;
+int window_position = 6553830;
+int window_size = 19661250;
+int start_position = 37355528;
+int start_size = 1704032;
+int menu_open = 0;
+int window_open = 1;
+int running = 1;
+int input_event = 0;
+int mouse_x = 480;
+int mouse_y = 300;
+int cursor_position = 19661280;
+int result = 0;
+
+// Dibujo y eventos se ejecutan en primer plano. Q o Escape sale.
+while (running == 1) {
+
+    syscall(21,0,50332672,desktop_color,result);
+    syscall(21,1835036,2228268,light_color,result);
+    syscall(21,2097184,1572900,title_color,result);
+    syscall(21,4063278,393224,panel_color,result);
+    syscall(21,4456484,262172,panel_color,result);
+    syscall(23,'Mi P',5242904,light_color,result);
+    syscall(23,'C',5242936,light_color,result);
+    if (window_open == 1) {
+    syscall(21,window_position,window_size,panel_color,result);
+    syscall(21,6553830,131522,light_color,result);
+    syscall(21,6553830,19660802,light_color,result);
+    syscall(21,6554278,19660802,ink_color,result);
+    syscall(21,26083558,131522,ink_color,result);
+    syscall(21,6815978,1573306,title_color,result);
+    syscall(23,'Cast',7078130,light_color,result);
+    syscall(23,'iOS',7078162,light_color,result);
+    syscall(21,7013000,1179672,panel_color,result);
+    syscall(23,'X',7078544,ink_color,result);
+    syscall(23,'Cast',10354942,ink_color,result);
+    syscall(23,'ic',10354974,ink_color,result);
+    syscall(23,'Edit',13762814,ink_color,result);
+    syscall(23,'a /d',13762846,ink_color,result);
+    syscall(23,'esk.',13762878,ink_color,result);
+    syscall(23,'cas',13762910,ink_color,result);
+    syscall(23,'Clic',18219262,ink_color,result);
+    syscall(23,' rat',18219294,ink_color,result);
+    syscall(23,'on: ',20316414,ink_color,result);
+    syscall(23,'usar',20316446,ink_color,result);
+    }
+    syscall(21,taskbar_position,taskbar_size,panel_color,result);
+    syscall(21,37093376,132032,light_color,result);
+    syscall(21,start_position,start_size,panel_color,result);
+    syscall(21,37355528,131168,light_color,result);
+    syscall(21,37355528,1703938,light_color,result);
+    syscall(21,38928392,131168,ink_color,result);
+    syscall(21,37355622,1703938,ink_color,result);
+    syscall(23,'Inic',37748754,ink_color,result);
+    syscall(23,'io',37748786,ink_color,result);
+    syscall(21,37486708,1573064,shadow_color,result);
+    syscall(23,'Cast',37748862,light_color,result);
+    syscall(23,'iDes',37748894,light_color,result);
+    syscall(23,'k 95',37748926,light_color,result);
+    syscall(23,'Sali',37749578,ink_color,result);
+    syscall(23,'r: Q',37749610,ink_color,result);
+    if (menu_open == 1) {
+    syscall(21,27656196,9306312,panel_color,result);
+    syscall(21,27656196,131272,light_color,result);
+    syscall(21,27656196,9306114,light_color,result);
+    syscall(21,27656394,9306114,ink_color,result);
+    syscall(21,27918344,8781848,title_color,result);
+    syscall(23,'Mi P',28835884,ink_color,result);
+    syscall(23,'C',28835916,ink_color,result);
+    syscall(21,33685540,65696,shadow_color,result);
+    syscall(23,'Sali',34996268,ink_color,result);
+    syscall(23,'r',34996300,ink_color,result);
+    }
+    // Cursor compacto; consulta atomica de X/Y empaquetadas.
+    syscall(25,4,0,0,cursor_position);
+    syscall(21,cursor_position,917511,ink_color,result);
+    syscall(21,cursor_position,786435,light_color,result);
+    syscall(21,cursor_position,196614,light_color,result);
+    syscall(26,0,0,0,input_event);
+    if (input_event == 113) { running = 0; }
+    if (input_event == 81) { running = 0; }
+    if (input_event == 27) { running = 0; }
+    if (input_event == 115) { menu_open += 1; }
+    if (input_event == 49) { window_open = 1; menu_open = 0; }
+    if (input_event == 99) { window_open = 0; }
+    if (input_event == 137) {
+        syscall(25,0,0,0,mouse_x);
+        syscall(25,1,0,0,mouse_y);
+        // Boton Inicio: x 8..103, y 570..595.
+        if (mouse_x >= 8) { if (mouse_x < 104) {
+            if (mouse_y >= 570) { if (mouse_y < 596) { menu_open += 1; } }
+        } }
+        // El icono abre la ventana de informacion.
+        if (mouse_x < 100) { if (mouse_y >= 28) {
+            if (mouse_y < 100) { window_open = 1; menu_open = 0; }
+        } }
+        // Cerrar ventana.
+        if (mouse_x >= 648) { if (mouse_x < 672) {
+            if (mouse_y >= 107) { if (mouse_y < 128) { window_open = 0; } }
+        } }
+        if (menu_open == 1) {
+            if (mouse_x >= 36) { if (mouse_x < 202) {
+                if (mouse_y >= 426) { if (mouse_y < 466) {
+                    window_open = 1; menu_open = 0;
+                } }
+                if (mouse_y >= 520) { if (mouse_y < 564) { running = 0; } }
+            } }
         }
     }
-    if (a == 49) {
-        syscall(21,3932192,4194308,16777215,b);
-        syscall(23,'i386',5505360,16777215,b);
-    }
-    if (a == 50) {
-        syscall(21,9175072,4194308,16777215,b);
-        n = 0;
-        syscall(23,'HDD:',5505360,16777215,b);
-        syscall(24,0,0,0,d);
-        if (d > 0) { n++; syscall(23,'hda',5505400,16777215,b); }
-        syscall(24,1,0,0,d);
-        if (d > 0) { n++; syscall(23,'hdb',5505432,16777215,b); }
-        syscall(24,2,0,0,d);
-        if (d > 0) { n++; syscall(23,'hdc',5505464,16777215,b); }
-        syscall(24,3,0,0,d);
-        if (d > 0) { n++; syscall(23,'hdd',5505496,16777215,b); }
-        if (n == 0) { syscall(23,'0',5505400,16777215,b); }
-    }
-    if (a == 51) {
-        syscall(21,14417952,4194308,16777215,b);
-        syscall(23,'1-3',5505360,16777215,b);
-        syscall(23,'q',5505400,16777215,b);
-        syscall(23,'Esc',5505432,16777215,b);
-    }
-    syscall(22,0,0,0,a);
-    if (a == 81) { a = 113; }
-    if (a == 27) { a = 113; }
+    if (menu_open > 1) { menu_open = 0; }
 }
-return a;
+return running;

@@ -34,6 +34,21 @@ def fat_image(p,partition=True):
    with raw.open('rb') as data:shutil.copyfileobj(data,f)
    f.seek((last-32)*512);f.write(entries);f.write(header(last,1,last-32))
   return disk,pattern
+ if os.environ.get('EXT_MODE')=='logical':
+  disk=p/'logical.img'
+  size=raw.stat().st_size//512
+  base,second=2048,4096
+  mbr=bytearray(512);mbr[450]=0x0f;mbr[510:]=b'\x55\xaa'
+  struct.pack_into('<II',mbr,454,base,second+1+size-base)
+  first=bytearray(512);first[450]=0x83;first[466]=0x0f;first[510:]=b'\x55\xaa'
+  struct.pack_into('<II',first,454,1,100)
+  struct.pack_into('<II',first,470,second-base,1+size)
+  last=bytearray(512);last[450]=0x0c;last[510:]=b'\x55\xaa'
+  struct.pack_into('<II',last,454,1,size)
+  with disk.open('wb') as f:
+   f.write(mbr);f.seek(base*512);f.write(first);f.seek(second*512);f.write(last)
+   with raw.open('rb') as data:shutil.copyfileobj(data,f)
+  return disk,pattern
  disk=p/'mbr.img';mbr=bytearray(512);mbr[446+4]=0x0c;struct.pack_into('<II',mbr,454,2048,raw.stat().st_size//512);mbr[510:]=b'\x55\xaa'
  with disk.open('wb') as f:
   f.truncate(raw.stat().st_size+2048*512);f.seek(0);f.write(mbr);f.seek(2048*512)
@@ -49,6 +64,18 @@ if __name__ == "__main__":
   p=Path(t);fat,pattern=fat_image(p,partition=mode!='usb');before=hashlib.sha256(fat.read_bytes()).digest()
   data=p/'asfs.img';shutil.copyfile(ROOT/'build/asfs4.img',data)
   old=os.environ.get('QEMU_EXTRA_ARGS','')
+  if mode=='logical':
+   vm=VM(p,data,slave=fat)
+   try:
+    vm.cmd('castctl volumes','particion 6 LBA 4097')
+    vm.cmd('castctl mount hdb1 /mnt/contenedor','particion ausente')
+    vm.cmd('castctl mount hdb6 /mnt/datos','Montado FAT32')
+    vm.cmd('cat /mnt/datos/HELLO.TXT','FAT32 externo funciona')
+   finally:
+    vm.close()
+   assert hashlib.sha256(fat.read_bytes()).digest()==before
+   print('MBR i386: logical FAT32 discovered, mounted read-only and disk unchanged')
+   raise SystemExit(0)
   kwargs={'slave':fat}
   if mode=='usb':
    os.environ['QEMU_EXTRA_ARGS']=old+f' -device usb-ehci,id=ehci -drive file={fat},format=raw,if=none,id=stickdata -device usb-storage,drive=stickdata,bus=ehci.0,port=1,id=stick'

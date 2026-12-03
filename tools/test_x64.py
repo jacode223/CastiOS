@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp:
         wait('x64> groupcred\nrecurso de grupo users permitido\nProceso CPL3 terminado con EAX=0')
         for key in 'multi64':qmp('human-monitor-command',{'command-line':f'sendkey {key} 30'})
         qmp('human-monitor-command',{'command-line':'sendkey ret 30'})
-        wait('Cambio de tarea por PIT: ')
+        wait('root EAX=11 alice EAX=22')
         output=log.read_text(errors='replace')
         assert 'tarea root completada' in output and 'tarea alice completada' in output,output
         match=re.search(r'Cambio de tarea por PIT: (\d+)',output)

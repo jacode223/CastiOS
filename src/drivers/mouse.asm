@@ -156,7 +156,9 @@ mouse_read:
     xor eax, eax
     ret
 cmd_mousestat:
-    cmp byte [mouse_ready], 1
+    mov al, [mouse_ready]
+    or al, [usb_mouse_ready]
+    cmp al, 1
     jne .absent
     mov esi, mouse_x_msg
     call puts
@@ -189,3 +191,5 @@ mouse_x_msg db 'Mouse PS/2 x=',0
 mouse_y_msg db ' y=',0
 mouse_buttons_msg db ' botones=',0
 mouse_absent_msg db 'Mouse PS/2 no detectado.',10,0
+
+usb_mouse_ready db 0
