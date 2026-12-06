@@ -85,6 +85,7 @@ hs6_mount_at:
     mov dword [hs6_cwd], 0
     mov [hs6_base], eax
     mov [hs6_mount_limit], rdx
+    mov byte [hs6_tried_install_offset], 0
 .try_base:
     mov qword [hs6_reserved_high], 80
     mov byte [hs6_first], 0
@@ -119,9 +120,26 @@ hs6_mount_at:
     mov rsi, hs6_mount_ok
     jmp puts
 .bad:
-    cmp dword [hs6_base], 0
+    cmp byte [hs6_tried_install_offset], 0
     jne .unavailable
-    mov dword [hs6_base], 32768
+    cmp qword [hs6_mount_limit], 32768+80
+    jb .unavailable
+    ; A partition installation has an ISO9660 primary volume descriptor.
+    ; Whole-disk mount keeps its original fallback for older images.
+    cmp dword [hs6_base], 0
+    je .installed
+    mov eax, [hs6_base]
+    add eax, 16
+    mov rdi, hs6_sector
+    call ata_read64
+    jc .unavailable
+    cmp dword [hs6_sector], 0x30444301 ; type 1, 'CD0'
+    jne .unavailable
+    cmp word [hs6_sector+4], '01'
+    jne .unavailable
+.installed:
+    mov byte [hs6_tried_install_offset], 1
+    add dword [hs6_base], 32768
     sub qword [hs6_mount_limit], 32768
     jmp .try_base
 .unavailable:
@@ -248,6 +266,7 @@ hs6_total dq 0
 hs6_reserved_high dq 80
 hs6_base dd 0
 hs6_mount_limit dq 0x10000000
+hs6_tried_install_offset db 0
 align 16
 hs6_header times 512 db 0
 hs6_sector times 512 db 0

@@ -18,11 +18,14 @@ partición y conserva su LBA inicial para leer y escribir archivos. La
 selección explícita rechaza tablas protectoras GPT y entradas solapadas.
 `mount` sin número conserva la detección de los formatos de disco anteriores.
 
-El instalador sigue utilizando el disco entero. Para conservar sistemas
-o archivos, usa los comandos de montaje con una partición preparada. Esta
-versión no crea particiones ni configura el arranque dual.
+El instalador i386 utiliza el disco entero. CastiOS no crea particiones
+ni modifica la configuración de un GRUB existente.
 
 Pruebas con discos virtuales después de `make multiarch`:
 
 - `EXT_MODE=logical python3 tools/test_external.py`
 - `python3 tools/test_partitions_x64_vm.py`
+
+La instalación de disco entero sigue disponible. El modo
+x64 también ofrece `install pN borrar` para una partición primaria MBR
+preparada. Consulta [cómo instalar en una partición](INSTALAR_EN_PARTICION.md).

@@ -2,9 +2,9 @@
 
 Esta edición solo instala en el disco **IDE primario maestro hda**, con BIOS,
 sectores de 512 bytes, soporte LBA y FLUSH, y capacidad mínima de 17 MiB.
-AHCI en x64 todavía es de solo lectura y no admite instalación. No instala en
-UEFI ni ofrece selección de discos o particiones: el proceso reemplaza el
-arranque y el volumen del disco completo. `disks` muestra la capacidad del
+AHCI en x64 todavía es de solo lectura. Este procedimiento de disco entero
+reemplaza el arranque y el volumen. Para conservar las otras particiones,
+usa el modo descrito en la guía de instalación en partición. `disks` muestra la capacidad del
 IDE hda, o la del AHCI seleccionado después de `ahciscan`. No es un inventario
 completo de otros discos.
 
@@ -35,3 +35,6 @@ archivos existentes ni escribe directamente dispositivos de bloque.
 
 `tools/test_install_x64.py` prueba ambos caminos, arranca desde el disco sin
 ISO, monta HSFS6 y verifica la persistencia después de otro arranque.
+
+Para instalar dentro de una partición primaria MBR en vez de reemplazar
+el disco, usa la [guía de instalación en partición](INSTALAR_EN_PARTICION.md).

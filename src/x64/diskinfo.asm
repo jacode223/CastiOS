@@ -52,11 +52,44 @@ disk64_errors_msg db 'Lecturas fallidas=',0
 disk64_retries_msg db ' reintentos=',0
 disk64_read_errors dd 0
 disk64_read_retries dd 0
-install64_msg db 'install: BORRA TODO hda IDE. Para confirmar: install hda borrar',10,0
+install64_msg db 'Particion IDE MBR: install pN borrar (N=1..4; borra la particion).',10
+              db 'BORRA TODO hda IDE: install hda borrar',10,0
 install64_confirm db 'hda borrar',0
+install64_partition_confirm db ' borrar',0
 
-; Installs the GRUB hybrid payload provided by the live ISO as a Multiboot
-; module, with HSFS6 at 16 MiB. MBR is published last after FLUSH.
+install64_dispatch:
+    mov dword [install64_base], 0
+    mov dword [install64_span], 0
+    mov rdi, install64_confirm
+    call streq
+    je install64_run
+    cmp byte [rsi], 'p'
+    jne .usage
+    movzx ebx, byte [rsi+1]
+    sub ebx, '1'
+    cmp ebx, 3
+    ja .usage
+    add rsi, 2
+    mov rdi, install64_partition_confirm
+    call streq
+    jne .usage
+    cmp byte [ahci64_active], 0
+    jne install64_run.bad
+    push rbx
+    call part64_scan
+    pop rbx
+    jc part64_error
+    call part64_entry
+    jc part64_error
+    mov [install64_base], eax
+    mov [install64_span], edx
+    jmp install64_run
+.usage:
+    mov rsi, install64_msg
+    jmp puts
+
+; Copy the live module's ISO9660 filesystem and create HSFS6 after 16 MiB.
+; Only the whole-disk target receives the hybrid MBR boot sector.
 install64_run:
     cmp byte [ahci64_active], 0
     jne .bad
@@ -84,6 +117,15 @@ install64_run:
     ja .no_payload
     cmp word [rax+510], 0xaa55
     jne .no_payload
+    cmp dword [install64_base], 0
+    je .payload_valid
+    cmp ecx, 17*512
+    jb .no_payload
+    cmp dword [rax+16*512], 0x30444301 ; ISO9660 PVD
+    jne .no_payload
+    cmp word [rax+16*512+4], '01'
+    jne .no_payload
+.payload_valid:
     shr ecx, 9
     mov [install64_sectors], ecx
     ; Probe before any write, regardless of the currently mounted volume.
@@ -100,12 +142,21 @@ install64_run:
     mov [hs6_total], rdx
     jc .bad
     mov eax, [hs6_ident+60*2]
+    cmp eax, 0x10000000
+    jbe .bounded
+    mov eax, 0x10000000
+.bounded:
+    sub eax, [install64_base]
+    jc .bad
+    cmp dword [install64_base], 0
+    je .capacity
+    cmp eax, [install64_span]
+    jb .bad
+    mov eax, [install64_span]
+.capacity:
     cmp eax, 34816             ; at least 17 MiB
     jb .bad
-    cmp eax, 0x10000000
-    jbe .capacity
-    mov eax, 0x10000000
-.capacity:
+    mov [install64_span], eax
     sub eax, 32768
     mov [install64_volume], rax
     mov byte [hs6_ready], 0
@@ -119,7 +170,7 @@ install64_run:
     mov edx, r12d
     shl rdx, 9
     add rsi, rdx
-    call hs6_write_sector
+    call install64_write
     jc .io
     inc r12d
     jmp .image
@@ -135,7 +186,7 @@ install64_run:
 .tables:
     mov eax, r12d
     mov rsi, hs6_sector
-    call hs6_write_sector
+    call install64_write
     jc .io
     inc r12d
     dec r13d
@@ -165,20 +216,31 @@ install64_run:
     mov [hs6_header+44], eax
     lea eax, [ebx+32768+8]
     mov rsi, hs6_header
-    call hs6_write_sector
+    call install64_write
     jc .io
     inc ebx
     cmp ebx, 2
     jb .headers
     call hs6_flush
     jc .io
-    xor eax, eax              ; write boot sector only after data and HSFS6
+    xor eax, eax
+    cmp dword [install64_base], 0
+    jne .partition_end
     mov rsi, [install64_ptr]
-    call hs6_write_sector
+    call install64_write
     jc .io
     call hs6_flush
     jc .io
     mov rsi, install64_ok
+    jmp puts
+.partition_end:
+    ; Clear any old partition boot sector, never copy a nested hybrid MBR.
+    mov rsi, hs6_sector
+    call install64_write
+    jc .io
+    call hs6_flush
+    jc .io
+    mov rsi, install64_partition_ok
     jmp puts
 .no_payload:
     mov rsi, install64_nopayload
@@ -189,10 +251,24 @@ install64_run:
 .bad:
     mov rsi, install64_bad
     jmp puts
+; Every installer write passes through this guard with a relative LBA.
+install64_write:
+    cmp eax, [install64_span]
+    jae .bad
+    add eax, [install64_base]
+    jc .bad
+    jmp hs6_write_sector
+.bad:
+    stc
+    ret
+
+install64_base dd 0
+install64_span dd 0
 install64_ptr dq 0
 install64_volume dq 0
 install64_sectors dd 0
 install64_ok db 'Instalacion BIOS terminada. Retira ISO y reinicia.',10,0
+install64_partition_ok db 'Particion instalada. Arranca mediante GRUB existente; usa mount N para HSFS6.',10,0
 install64_nopayload db 'Instalacion requiere arrancar desde ISO instaladora.',10,0
 install64_io db 'Error de escritura: instalacion incompleta.',10,0
 install64_bad db 'Requiere disco IDE hda con LBA28 y FLUSH, minimo 17 MiB.',10,0

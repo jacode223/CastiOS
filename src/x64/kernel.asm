@@ -522,10 +522,7 @@ long_entry:
     call puts
     jmp .again
 .install_args:
-    mov rdi, install64_confirm
-    call streq
-    jne .install
-    call install64_run
+    call install64_dispatch
     jmp .again
 .mousestat:
     call mouse64_status

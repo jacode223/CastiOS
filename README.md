@@ -4,7 +4,7 @@ Esta rama contiene un asistente de instalación i386 inspirado visualmente en lo
 
 Arranca la ISO Live y ejecuta `install` sin argumentos. Usa Enter para avanzar, 1–4 para seleccionar un disco y Esc para volver o cancelar antes de copiar. Enter sobre la unidad inicia el borrado inmediatamente.
 
-**Instala en un disco completo y destruye sus particiones. No soporta instalación en una partición ni dual boot seguro.** Para actualizar una instalación existente, consulta el comando `update` y sus límites; no uses `install`.
+**El instalador gráfico i386 utiliza el disco completo y destruye sus particiones.** Para actualizar una instalación existente, consulta el comando `update` y sus límites; no uses `install`.
 
 - Pantallas de bienvenida, selección, progreso y resultado.
 - Modelo, capacidad accesible y elegibilidad de hda–hdd.
@@ -27,7 +27,7 @@ CastiOS está desarrollado principalmente en ensamblador NASM y C. La versión a
 
 > Proyecto en desarrollo activo. La compatibilidad depende del hardware. Utiliza una máquina virtual o un disco de pruebas.
 >
-> **El comando `install` borra el disco elegido, incluidas sus particiones y datos.**
+> **La instalación de disco completo borra sus particiones y datos.**
 
 ## Características
 
@@ -293,3 +293,6 @@ Todavía no admite las variables ni las librerías del escritorio Castic i386.
 
 Consulta la [guía de particiones](docs/PARTICIONES.md) para montar FAT32 en
 particiones lógicas i386 y HSFS6 en particiones primarias MBR x64.
+
+Para instalar x64 en una partición primaria MBR y arrancar desde un GRUB
+existente, consulta la [guía de instalación en partición](docs/INSTALAR_EN_PARTICION.md).
