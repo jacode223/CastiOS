@@ -1,5 +1,6 @@
 ; CastiOS x86-64 bootstrap. Independent experimental target, no 32-bit ABI.
 bits 32
+default abs
 org 0x100000
 MB_MAGIC equ 0x1badb002
 MB_FLAGS equ 0x10007
