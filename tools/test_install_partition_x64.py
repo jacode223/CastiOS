@@ -93,7 +93,7 @@ def main():
         ])
         with image.open('rb') as disk:
             assert disk.read(start * 512) == before
-            disk.seek(start * 512 + 16 * 512)
+            disk.seek(start * 512 + 16 * 2048)
             assert disk.read(7) == b'\x01CD001\x01'
             disk.seek(end * 512)
             assert disk.read() == after

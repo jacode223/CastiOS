@@ -129,7 +129,7 @@ hs6_mount_at:
     cmp dword [hs6_base], 0
     je .installed
     mov eax, [hs6_base]
-    add eax, 16
+    add eax, 16*2048/512
     mov rdi, hs6_sector
     call ata_read64
     jc .unavailable

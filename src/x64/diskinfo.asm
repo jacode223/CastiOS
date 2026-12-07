@@ -119,11 +119,11 @@ install64_run:
     jne .no_payload
     cmp dword [install64_base], 0
     je .payload_valid
-    cmp ecx, 17*512
+    cmp ecx, 16*2048+512
     jb .no_payload
-    cmp dword [rax+16*512], 0x30444301 ; ISO9660 PVD
+    cmp dword [rax+16*2048], 0x30444301 ; ISO9660 PVD
     jne .no_payload
-    cmp word [rax+16*512+4], '01'
+    cmp word [rax+16*2048+4], '01'
     jne .no_payload
 .payload_valid:
     shr ecx, 9
