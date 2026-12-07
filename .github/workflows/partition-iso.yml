@@ -1,0 +1,30 @@
+name: CastiOS x64 partition ISO
+on: [push]
+permissions:
+  contents: read
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm grub-common grub-pc-bin xorriso mtools qemu-system-x86
+      - name: Build x64 installer
+        run: |
+          python3 tools/build_x64.py
+          cp dist/CastiOS-x64-preview.iso dist/CastiOS-x64-Instalador-Particiones.iso
+          (cd dist && sha256sum CastiOS-x64-Instalador-Particiones.iso > SHA256SUMS)
+      - name: Test install, GRUB boot and persistence
+        run: python3 tools/test_install_partition_x64.py
+      - name: Save ISO
+        if: always() && hashFiles('dist/CastiOS-x64-Instalador-Particiones.iso') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: CastiOS-x64-Instalador-Particiones
+          path: |
+            dist/CastiOS-x64-Instalador-Particiones.iso
+            dist/SHA256SUMS
+          if-no-files-found: error
